@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mercado Libre Form</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#f0f0f0;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+    font-family:Arial,sans-serif;
+}
+
+#copyBtn{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:9999;
+    padding:12px 20px;
+    border:none;
+    border-radius:6px;
+    background:#3483fa;
+    color:#fff;
+    cursor:pointer;
+    font-size:14px;
+}
+
+.form-container{
+    position:relative;
+    width:531px;
+}
+
+.form-container img{
+    width:100%;
+    display:block;
+}
+
+/* Editable fields */
+
+.edit-field{
+    position:absolute;
+    border:none;
+    background:transparent;
+    outline:none;
+    color:#5c5a5a;
+    font-size:10px;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding:0;
+    margin:0;
+    font-weight: bold;
+}
+
+/* Hidden screenshot text */
+
+.capture-text{
+    display:none;
+    position:absolute;
+    color:#363232;
+    font-size:11px;
+    font-family:'Times New Roman', Times, serif;
+    white-space:nowrap;
+}
+
+/* Phone */
+
+.phone,
+.phone-text{
+    top:255px;
+    left:280px;
+    width:200px;
+}
+
+/* Name */
+
+.name,
+.name-text{
+    top:292px;
+    left:280px;
+    width:200px;
+}
+
+/* Age */
+
+.age,
+.age-text{
+    top:332px;
+    left:280px;
+    width:200px;
+}
+
+/* Profession */
+
+.profession,
+.profession-text{
+    top:370px;
+    left:280px;
+    width:200px;
+}
+
+/* Address */
+
+.address,
+.address-text{
+    top:406px;
+    left:280px;
+    width:220px;
+}
+
+</style>
+</head>
+<body>
+
+<button id="copyBtn">
+    Copy Screenshot
+</button>
+
+<div class="form-container">
+
+    <img src="image.png" alt="Form">
+
+    <!-- Editable Inputs -->
+
+    <input class="edit-field phone"
+           value="8343743946">
+
+    <input class="edit-field name"
+           value="Eduardo Abarca Rivas">
+
+    <input class="edit-field age"
+           value="42 años">
+
+    <input class="edit-field profession"
+           value="Desempleado">
+
+    <input class="edit-field address"
+           value="Ciudad Madero Tamaulipas Mexico">
+
+    <!-- Screenshot Text -->
+
+    <span class="capture-text phone-text"></span>
+    <span class="capture-text name-text"></span>
+    <span class="capture-text age-text"></span>
+    <span class="capture-text profession-text"></span>
+    <span class="capture-text address-text"></span>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+
+document
+.getElementById('copyBtn')
+.addEventListener('click', async () => {
+
+    // Copy values into screenshot text
+
+    document.querySelector('.phone-text').textContent =
+        document.querySelector('.phone').value;
+
+    document.querySelector('.name-text').textContent =
+        document.querySelector('.name').value;
+
+    document.querySelector('.age-text').textContent =
+        document.querySelector('.age').value;
+
+    document.querySelector('.profession-text').textContent =
+        document.querySelector('.profession').value;
+
+    document.querySelector('.address-text').textContent =
+        document.querySelector('.address').value;
+
+    // Hide inputs
+
+    document.querySelectorAll('.edit-field')
+    .forEach(el => {
+        el.style.visibility = 'hidden';
+    });
+
+    // Show text
+
+    document.querySelectorAll('.capture-text')
+    .forEach(el => {
+        el.style.display = 'block';
+    });
+
+    try{
+
+        const canvas = await html2canvas(
+            document.querySelector('.form-container'),
+            {
+                scale:3,
+                useCORS:true,
+                backgroundColor:null
+            }
+        );
+
+        // Restore
+
+        document.querySelectorAll('.edit-field')
+        .forEach(el => {
+            el.style.visibility = 'visible';
+        });
+
+        document.querySelectorAll('.capture-text')
+        .forEach(el => {
+            el.style.display = 'none';
+        });
+
+        canvas.toBlob(async (blob) => {
+
+            try{
+
+                await navigator.clipboard.write([
+                    new ClipboardItem({
+                        'image/png': blob
+                    })
+                ]);
+
+                alert(
+                    'Screenshot copied! Press Ctrl+V anywhere to paste.'
+                );
+
+            }catch(err){
+
+                const a = document.createElement('a');
+
+                a.href =
+                    URL.createObjectURL(blob);
+
+                a.download =
+                    'mercado-libre-form.png';
+
+                a.click();
+            }
+
+        });
+
+    }catch(err){
+
+        console.error(err);
+
+        // Restore if error
+
+        document.querySelectorAll('.edit-field')
+        .forEach(el => {
+            el.style.visibility = 'visible';
+        });
+
+        document.querySelectorAll('.capture-text')
+        .forEach(el => {
+            el.style.display = 'none';
+        });
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
